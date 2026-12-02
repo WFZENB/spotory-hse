@@ -20,6 +20,31 @@
   width: 100%;
 }
 
+.feed-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-bottom: var(--space-16);
+  padding: var(--space-16);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.feed-status[hidden] {
+  display: none !important;
+}
+
+.feed-status__message {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
+}
+
+.feed-status__retry {
+  align-self: flex-start;
+}
+
 .feed__empty {
   padding: var(--space-24);
   font-size: var(--font-size-md);
@@ -141,6 +166,82 @@
   flex-shrink: 0;
   width: 1.125rem;
   height: 1.125rem;
+}
+
+.post-card__detail {
+  display: none !important;
+}
+
+.post-card--preview {
+  cursor: pointer;
+}
+
+.post-card--preview:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.post-card--preview .post-card__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.post-detail {
+  padding: 0;
+  border: none;
+  max-width: min(36rem, calc(100vw - var(--space-32)));
+  width: 100%;
+  background: transparent;
+  color: var(--color-text-primary);
+}
+
+.post-detail::backdrop {
+  background-color: rgb(15 15 18 / 0.45);
+}
+
+.post-detail__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 44rem);
+  overflow: hidden;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-surface);
+}
+
+.post-detail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-20);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.post-detail__title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.post-detail__body {
+  padding: var(--space-16) var(--space-20);
+  overflow-y: auto;
+}
+
+.post-detail__body .post-card {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.post-detail__close-glyph {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
 }
 
 @media (min-width: 64rem) {

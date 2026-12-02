@@ -19,7 +19,7 @@ const mediaDirt = new URL('../../assets/images/post-dirt.webp', import.meta.url)
 
 export const INITIAL_POSTS = [
   {
-    id: 'post-severnaya',
+    id: 3,
     authorId: 'severnaya-stena',
     author: 'Северная стена',
     avatar: avatarSevernaya,
@@ -36,7 +36,7 @@ export const INITIAL_POSTS = [
     comments: 18,
   },
   {
-    id: 'post-pavel-run',
+    id: 2,
     authorId: 'pavel',
     author: 'Павел Фоминых',
     avatar: avatarFominikh,
@@ -49,7 +49,7 @@ export const INITIAL_POSTS = [
     comments: 6,
   },
   {
-    id: 'post-dirt',
+    id: 1,
     authorId: 'dirt-spb',
     author: 'Bike & dirt SPB',
     avatar: avatarDirt,

@@ -10,7 +10,14 @@ https://www.figma.com/design/mk4OrFsajyZjxhxOA4vEyZ/Spotory?node-id=0-1&t=FQ7Awf
 ### Запуск
 
 ```bash
-cd src
+# API (порт 3001 по умолчанию)
+cd ~/projects/spotory-hse/backend
+fnm use
+npm install
+npm start
+
+# Фронтенд (Parcel)
+cd ~/projects/spotory-hse/src
 fnm use
 npm install
 npm start
