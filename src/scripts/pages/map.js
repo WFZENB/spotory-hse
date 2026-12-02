@@ -1,3 +1,5 @@
+import '../../styles/app-base.css';
+import '../../styles/map.css';
 import { initAppNotifications } from '../init/app-notifications.js';
 import {
   formatCoordinates,

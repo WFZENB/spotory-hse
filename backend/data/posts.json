@@ -1,0 +1,73 @@
+[
+  {
+    "id": 4,
+    "authorId": "pavel",
+    "author": "Павел Фоминых",
+    "avatar": "../assets/images/fominikh-photo.webp",
+    "datetime": "2026-12-02T10:06:41.902Z",
+    "tags": [],
+    "text": "чваарывар",
+    "media": null,
+    "likes": 1,
+    "liked": true,
+    "comments": 0
+  },
+  {
+    "id": 3,
+    "authorId": "severnaya-stena",
+    "author": "Северная стена",
+    "avatar": "../assets/images/severnaya-stena-logo.webp",
+    "datetime": "2026-10-02T18:40:00.000Z",
+    "tags": [
+      {
+        "slug": "climbing",
+        "label": "Скалолазание"
+      },
+      {
+        "slug": "gym",
+        "label": "Боулдеринг"
+      }
+    ],
+    "text": "Открытая тренировка для новичков в субботу. Приходите в 11:00 — разминка, техника и свободное лазание.",
+    "media": "../assets/images/post-severnaya-stena.webp",
+    "likes": 125,
+    "liked": true,
+    "comments": 18
+  },
+  {
+    "id": 2,
+    "authorId": "pavel",
+    "author": "Павел Фоминых",
+    "avatar": "../assets/images/fominikh-photo.webp",
+    "datetime": "2026-10-01T07:15:00.000Z",
+    "tags": [
+      {
+        "slug": "run",
+        "label": "Бег"
+      }
+    ],
+    "text": "Утренний круг по набережной — 5 км, лёгкий темп. Кто со мной в четверг?",
+    "media": "../assets/images/post-run-embankment.webp",
+    "likes": 43,
+    "liked": true,
+    "comments": 6
+  },
+  {
+    "id": 1,
+    "authorId": "dirt-spb",
+    "author": "Bike & dirt SPB",
+    "avatar": "../assets/images/dirt-spb.webp",
+    "datetime": "2026-09-30T20:10:00.000Z",
+    "tags": [
+      {
+        "slug": "cycling",
+        "label": "Велосипед"
+      }
+    ],
+    "text": "Субботний выезд на FREAK Spot: разминка, несколько заездов по pump-track и чай после. Берите шлем и перчатки.",
+    "media": "../assets/images/post-dirt.webp",
+    "likes": 89,
+    "liked": false,
+    "comments": 11
+  }
+]

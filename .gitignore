@@ -14,6 +14,7 @@ Thumbs.db
 !.env.example
 
 # Node / Parcel — npm-проект в src/
+backend/node_modules/
 src/node_modules/
 src/dist/
 src/.parcel-cache/
