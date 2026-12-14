@@ -1,4 +1,5 @@
 import { formatPostDateTime } from '../lib/format.js';
+import { resolvePostAssetUrl } from '../lib/post-assets.js';
 
 const likeIconUrl = new URL('../../assets/icons/like.svg', import.meta.url).href;
 const commentIconUrl = new URL('../../assets/icons/comment.svg', import.meta.url).href;
@@ -13,14 +14,20 @@ function createTagElement(tag) {
 export function createPostElement(post, handlers = {}) {
   const article = document.createElement('article');
   article.className = 'feed__post post-card';
-  article.dataset.postId = post.id;
+  if (handlers.preview) {
+    article.classList.add('post-card--preview');
+  }
+  article.dataset.postId = String(post.id);
 
   const header = document.createElement('header');
   header.className = 'post-card__header';
 
   const avatar = document.createElement('img');
   avatar.className = 'post-card__avatar';
-  avatar.src = post.avatar;
+  const avatarUrl = resolvePostAssetUrl(post.avatar);
+  if (avatarUrl) {
+    avatar.src = avatarUrl;
+  }
   avatar.width = 40;
   avatar.height = 40;
   avatar.alt = '';
@@ -42,7 +49,8 @@ export function createPostElement(post, handlers = {}) {
 
   const tagsWrap = document.createElement('div');
   tagsWrap.className = 'post-card__tags';
-  for (const tag of post.tags) {
+  const tags = Array.isArray(post.tags) ? post.tags : [];
+  for (const tag of tags) {
     tagsWrap.append(createTagElement(tag));
   }
 
@@ -51,7 +59,7 @@ export function createPostElement(post, handlers = {}) {
   text.textContent = post.text;
 
   article.append(header);
-  if (post.tags.length > 0) {
+  if (tags.length > 0) {
     article.append(tagsWrap);
   }
   article.append(text);
@@ -59,7 +67,10 @@ export function createPostElement(post, handlers = {}) {
   if (post.media) {
     const media = document.createElement('img');
     media.className = 'post-card__media';
-    media.src = post.media;
+    const mediaUrl = resolvePostAssetUrl(post.media);
+    if (mediaUrl) {
+      media.src = mediaUrl;
+    }
     media.width = 640;
     media.height = 400;
     media.alt = '';
@@ -96,8 +107,14 @@ export function createPostElement(post, handlers = {}) {
   likeCount.textContent = String(post.likes);
 
   likeButton.append(likeIconEl, likeCount);
+  if (handlers.isSaving) {
+    likeButton.disabled = true;
+  }
   if (handlers.onLike) {
-    likeButton.addEventListener('click', () => handlers.onLike(post.id));
+    likeButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      handlers.onLike(post.id);
+    });
   }
 
   const comments = document.createElement('span');
@@ -117,6 +134,30 @@ export function createPostElement(post, handlers = {}) {
   footer.append(stats);
   article.append(footer);
 
+  if (handlers.onOpen) {
+    article.tabIndex = 0;
+    article.setAttribute('role', 'button');
+    article.setAttribute('aria-label', `Открыть пост: ${post.author}`);
+
+    const openPost = () => {
+      handlers.onOpen(post.id);
+    };
+
+    article.addEventListener('click', (event) => {
+      if (event.target.closest('button')) {
+        return;
+      }
+      openPost();
+    });
+
+    article.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openPost();
+      }
+    });
+  }
+
   return article;
 }
 
@@ -132,6 +173,13 @@ export function renderPosts(container, posts, options = {}) {
   }
 
   for (const post of posts) {
-    container.append(createPostElement(post, { onLike: options.onLike }));
+    container.append(
+      createPostElement(post, {
+        onLike: options.onLike,
+        isSaving: options.isSaving,
+        onOpen: options.onOpen,
+        preview: Boolean(options.onOpen),
+      }),
+    );
   }
 }

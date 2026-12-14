@@ -8,10 +8,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/reset.css">
-    <link rel="stylesheet" href="../styles/tokens.css">
-    <link rel="stylesheet" href="../styles/common.css">
-    <link rel="stylesheet" href="../styles/feed.css">
   </head>
   <body class="app">
       <header class="app-header">
@@ -64,9 +60,21 @@
             <input class="search-field__input" type="search" id="feed-search-input" name="q" placeholder="Пост, автор или вид спорта" autocomplete="off" enterkeyhint="search">
           </div>
         </div>
+        <div class="feed-status" id="feed-status" hidden></div>
         <section class="feed" id="feed" aria-live="polite"></section>
       </main>
       </div>
+    <dialog class="post-detail" id="post-detail-dialog" aria-labelledby="post-detail-title">
+      <div class="post-detail__panel" role="document">
+        <header class="post-detail__header">
+          <h2 class="post-detail__title" id="post-detail-title">Пост</h2>
+          <button class="icon-button post-detail__close" type="button" aria-label="Закрыть">
+            <span class="post-detail__close-glyph" aria-hidden="true">×</span>
+          </button>
+        </header>
+        <div class="post-detail__body"></div>
+      </div>
+    </dialog>
     <script src="../scripts/pages/feed.js" type="module"></script>
   </body>
 </html>

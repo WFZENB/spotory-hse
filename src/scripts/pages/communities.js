@@ -1,3 +1,5 @@
+import '../../styles/app-base.css';
+import '../../styles/communities.css';
 import { initAppNotifications } from '../init/app-notifications.js';
 import { CommunitiesStore } from '../store/communities-store.js';
 import { renderCommunities } from '../ui/communities-ui.js';

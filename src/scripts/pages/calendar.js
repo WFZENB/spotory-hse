@@ -1,3 +1,5 @@
+import '../../styles/app-base.css';
+import '../../styles/calendar.css';
 import { initAppNotifications } from '../init/app-notifications.js';
 import { CalendarStore } from '../store/calendar-store.js';
 import { renderCalendar } from '../ui/calendar-ui.js';

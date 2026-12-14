@@ -2,10 +2,11 @@
   "name": "spotory-hse",
   "version": "1.0.0",
   "private": true,
-  "description": "Spotory — учебная вёрстка и JavaScript (HSE ДЗ №1–2)",
+  "description": "Spotory — учебная вёрстка, JavaScript и API (HSE ДЗ №1–5)",
   "scripts": {
     "start": "parcel ./pages/*.html",
-    "build": "parcel build ./pages/*.html"
+    "start:clean": "rm -rf .parcel-cache dist && parcel ./pages/*.html",
+    "build": "parcel build ./pages/*.html --public-url ./"
   },
   "devDependencies": {
     "parcel": "^2.16.4"

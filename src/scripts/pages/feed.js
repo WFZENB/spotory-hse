@@ -1,13 +1,19 @@
+import '../../styles/app-base.css';
+import '../../styles/feed.css';
 import { initAppNotifications } from '../init/app-notifications.js';
 import { PostsStore } from '../store/posts-store.js';
 import { renderFeed } from '../ui/feed-ui.js';
+import { renderFeedStatus } from '../ui/feed-status.js';
+import { bindPostDetailDialog } from '../ui/post-detail-dialog.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+function bootFeedPage() {
   initAppNotifications();
   const feedRoot = document.getElementById('feed');
   const searchPanel = document.getElementById('feed-search');
   const searchInput = document.getElementById('feed-search-input');
   const searchToggle = document.getElementById('feed-search-toggle');
+
+  const statusRoot = document.getElementById('feed-status');
 
   if (!feedRoot || !searchPanel || !searchInput || !searchToggle) {
     return;
@@ -15,9 +21,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const store = new PostsStore();
 
-  const update = () => renderFeed(feedRoot, store);
+  const detailDialogEl = document.getElementById('post-detail-dialog');
+  const postDetail =
+    detailDialogEl instanceof HTMLDialogElement
+      ? bindPostDetailDialog(detailDialogEl)
+      : null;
+
+  const postHandlers = {
+    onLike: (id) => store.toggleLike(id),
+    getIsSaving: () => store.getIsSaving(),
+    onOpen: null,
+  };
+  postHandlers.onOpen = (id) => {
+    if (postDetail) {
+      void postDetail.open(id, postHandlers);
+    }
+  };
+
+  const update = () => {
+    renderFeedStatus(statusRoot, store, {
+      onRetry: () => {
+        void store.loadInitial();
+      },
+    });
+    renderFeed(feedRoot, store, postHandlers);
+  };
   store.subscribe(update);
-  update();
+  void store.loadInitial();
 
   searchInput.addEventListener('input', () => {
     store.setQuery(searchInput.value);
@@ -52,4 +82,10 @@ document.addEventListener('DOMContentLoaded', () => {
       setSearchOpen(false);
     }
   });
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootFeedPage);
+} else {
+  bootFeedPage();
+}

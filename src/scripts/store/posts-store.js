@@ -1,30 +1,31 @@
-import { INITIAL_POSTS } from '../data/posts.js';
 import { CURRENT_USER } from '../data/user.js';
-import {
-  applyStoredLikes,
-  mergeUserPosts,
-  savePostLike,
-  saveUserPost,
-} from '../web-api/posts-storage.js';
+import { createPost, getPosts, updatePostLike } from '../api/posts-api.js';
+import { normalizePostFromApi } from '../lib/post-assets.js';
 
 function clonePosts(posts) {
-  return posts.map((post) => ({
-    ...post,
-    tags: post.tags.map((tag) => ({ ...tag })),
-  }));
+  return posts.map((post) => {
+    const normalized = normalizePostFromApi(post);
+    return {
+      ...normalized,
+      tags: (normalized.tags ?? []).map((tag) => ({ ...tag })),
+    };
+  });
 }
 
 export class PostsStore {
-  #posts;
+  #posts = [];
 
   #query = '';
 
   #listeners = new Set();
 
-  constructor(initialPosts = INITIAL_POSTS) {
-    this.#posts = mergeUserPosts(clonePosts(initialPosts));
-    applyStoredLikes(this.#posts);
-  }
+  #isLoading = false;
+
+  #isSaving = false;
+
+  #error = null;
+
+  #saveError = null;
 
   subscribe(listener) {
     this.#listeners.add(listener);
@@ -33,7 +34,52 @@ export class PostsStore {
 
   #notify() {
     for (const listener of this.#listeners) {
-      listener(this);
+      try {
+        listener(this);
+      } catch (error) {
+        console.error('PostsStore: ошибка обновления интерфейса', error);
+      }
+    }
+  }
+
+  getIsLoading() {
+    return this.#isLoading;
+  }
+
+  getIsSaving() {
+    return this.#isSaving;
+  }
+
+  getError() {
+    return this.#error;
+  }
+
+  getSaveError() {
+    return this.#saveError;
+  }
+
+  clearSaveError() {
+    this.#saveError = null;
+    this.#notify();
+  }
+
+  async loadInitial() {
+    this.#isLoading = true;
+    this.#error = null;
+    this.#notify();
+
+    try {
+      const data = await getPosts();
+      this.#posts = clonePosts(Array.isArray(data.posts) ? data.posts : []);
+    } catch (error) {
+      this.#error =
+        error instanceof Error
+          ? error.message
+          : 'Не удалось загрузить ленту. Проверьте, что API запущен.';
+      this.#posts = [];
+    } finally {
+      this.#isLoading = false;
+      this.#notify();
     }
   }
 
@@ -51,10 +97,11 @@ export class PostsStore {
       return this.#posts;
     }
     return this.#posts.filter((post) => {
+      const tags = Array.isArray(post.tags) ? post.tags : [];
       const haystack = [
         post.text,
         post.author,
-        ...post.tags.map((t) => t.label),
+        ...tags.map((t) => t.label),
       ]
         .join(' ')
         .toLowerCase();
@@ -66,37 +113,63 @@ export class PostsStore {
     return this.#posts.filter((post) => post.authorId === authorId);
   }
 
-  toggleLike(id) {
+  async toggleLike(id) {
+    if (this.#isSaving) {
+      return;
+    }
+
     const post = this.#posts.find((item) => item.id === id);
     if (!post) {
       return;
     }
-    post.liked = !post.liked;
-    post.likes += post.liked ? 1 : -1;
-    savePostLike(post.id, post.liked, post.likes);
+
+    const nextLiked = !post.liked;
+    this.#isSaving = true;
+    this.#saveError = null;
     this.#notify();
+
+    try {
+      const updated = await updatePostLike(id, nextLiked);
+      Object.assign(post, normalizePostFromApi(updated));
+    } catch (error) {
+      this.#saveError =
+        error instanceof Error ? error.message : 'Не удалось обновить лайк';
+    } finally {
+      this.#isSaving = false;
+      this.#notify();
+    }
   }
 
-  addPost(payload) {
+  async addPost(payload) {
     const text = payload.text.trim();
-    if (!text) {
-      return;
+    if (!text || this.#isSaving) {
+      return false;
     }
-    const post = {
-      id: `post-${Date.now()}`,
-      authorId: CURRENT_USER.id,
-      author: CURRENT_USER.name,
-      avatar: CURRENT_USER.avatar,
-      datetime: new Date().toISOString(),
-      tags: payload.tags ?? [],
-      text,
-      media: null,
-      likes: 0,
-      liked: false,
-      comments: 0,
-    };
-    this.#posts.unshift(post);
-    saveUserPost(post);
+
+    this.#isSaving = true;
+    this.#saveError = null;
     this.#notify();
+
+    try {
+      const created = await createPost({
+        authorId: CURRENT_USER.id,
+        author: CURRENT_USER.name,
+        avatar: CURRENT_USER.avatarPath,
+        text,
+        tags: payload.tags ?? [],
+        media: null,
+      });
+      this.#posts.unshift(clonePosts([created])[0]);
+      this.#notify();
+      return true;
+    } catch (error) {
+      this.#saveError =
+        error instanceof Error ? error.message : 'Не удалось опубликовать пост';
+      this.#notify();
+      return false;
+    } finally {
+      this.#isSaving = false;
+      this.#notify();
+    }
   }
 }
